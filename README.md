@@ -31,7 +31,11 @@ The default is SHM 4 (not to interfere with gpsd when using it as a primary time
 Chrony config line example: ```refclock SHM 4 delay 0.0 refid DCF```
 
 ## Quick hardware guide
-TODO
+[Hardware overview and DFC77 explanation](https://wolles-elektronikkiste.de/en/dcf77-radio-controlled-clock)
+
+### Tips for RC8000
+Enable the module output by bridging GND and PON contacts.
+Make sure to provide enough current using external 5V to 3V3 regulator, internal Raspberry Pi one didn't work for me.
 
 ## Development guide
 

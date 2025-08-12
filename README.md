@@ -28,6 +28,8 @@ You can receive the SHM output using an NTP server such as chrony or ntpd.
 SHM key is configurable in *shm.h*.
 The default is SHM 4 (not to interfere with gpsd when using it as a primary time source).
 
+Chrony config line example: ```refclock SHM 4 delay 0.0 refid DCF```
+
 ## Quick hardware guide
 TODO
 

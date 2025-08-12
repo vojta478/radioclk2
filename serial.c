@@ -214,6 +214,48 @@ serOpenDev ( serDevT* dev )
 //			loggerf ( LOGGER_NOTE, "Warning: PPS_CANWAIT not supported (linux lies)\n" );
 
 #endif
+
+#ifdef ENABLE_GPIO
+	case SERPORT_MODE_GPIO:
+		// Expect dev->dev to be like "gpiochip0,17"
+		char chippath[32];
+		char* chipname;
+		int offset;
+		if (sscanf(dev->dev, "%[^,],%d", chippath, &offset) != 2) {
+			loggerf(LOGGER_NOTE, "Invalid GPIO dev format. Use gpiochipX,line\n");
+			return -1;
+		}
+
+		//fix chip name
+		if (strncmp(chippath, "/dev/", 5) == 0) {
+			chipname = chippath + 5;  // Skip "/dev/"
+		} else {
+			chipname = chippath;      // Use as-is
+		}
+
+		dev->gpio_chip = gpiod_chip_open_by_name(chipname);
+		if (!dev->gpio_chip) {
+			loggerf(LOGGER_NOTE, "Failed to open GPIO chip %s\n", chipname);
+			return -1;
+		}
+
+		dev->gpio_line = gpiod_chip_get_line(dev->gpio_chip, offset);
+		if (!dev->gpio_line) {
+			loggerf(LOGGER_NOTE, "Failed to get line %d from chip %s\n", offset, chipname);
+			gpiod_chip_close(dev->gpio_chip);
+			return -1;
+		}
+
+		if (gpiod_line_request_both_edges_events(dev->gpio_line, "radioclk") < 0) {
+			loggerf(LOGGER_NOTE, "Failed to request edge events for line %d\n", offset);
+			gpiod_chip_close(dev->gpio_chip);
+			return -1;
+		}
+
+		dev->gpio_line_offset = offset;
+		dev->fd = gpiod_line_event_get_fd(dev->gpio_line); // used for poll
+		break;
+#endif
 	}
 
 	return dev->fd;
@@ -288,20 +330,27 @@ serWaitForSerialChange ( serDevT* dev )
 
 #ifdef ENABLE_GPIO
 	case SERPORT_MODE_GPIO:
-		pollfds[0].fd = dev->fd;
-		pollfds[0].events = POLLERR;
+		struct timespec timeout = {10, 0}; // 10 second timeout
+		struct gpiod_line_event ev;
 
-		i = poll(pollfds, 1, 10000); /* timeout 10 seconds */
-		if (i != 1 && !(pollfds[0].revents & POLLERR) )
+		ret = gpiod_line_event_wait(dev->gpio_line, &timeout);
+		if (ret < 0) {
+			loggerf(LOGGER_NOTE, "Error waiting for GPIO event\n");
 			return -1;
-
-		gettimeofday ( &tv, NULL );
-		timeval2time_f ( &tv, timef );
-
-		if ( serGetDevStatusLines ( dev, timef ) < 0 )
+		}
+		if (ret == 0) {
+			// timeout
 			return -1;
+		}
 
-		return 0;
+		if (gpiod_line_event_read(dev->gpio_line, &ev) < 0) {
+			loggerf(LOGGER_NOTE, "Error reading GPIO event\n");
+			return -1;
+		}
+
+		gettimeofday(&tv, NULL);
+		timeval2time_f(&tv, timef);
+		return serStoreDevStatusLines(dev, ev.event_type == GPIOD_LINE_EVENT_RISING_EDGE ? TIOCM_CD : 0, timef);
 		break;
 #endif
 
@@ -382,19 +431,14 @@ serGetDevStatusLines ( serDevT* dev, time_f timef )
 	int	lines;
 
 #ifdef ENABLE_GPIO
-	char    buf[8];
 	if (dev->mode == SERPORT_MODE_GPIO) {
-		if (lseek(dev->fd, SEEK_SET, 0) == -1)
+		int value = gpiod_line_get_value(dev->gpio_line);
+		if (value < 0) {
+			loggerf(LOGGER_NOTE, "Failed to read GPIO value\n");
 			return -1;
-		if (read(dev->fd, buf, sizeof(buf)) <= 0)
-			return -1;
-
-		if (buf[0] == '1')
-			lines = TIOCM_CD;
-		else
-			lines = 0;
-
-		return serStoreDevStatusLines ( dev, lines, timef );
+		}
+		lines = (value == 1) ? TIOCM_CD : 0;
+		return serStoreDevStatusLines(dev, lines, timef);
 	}
 #endif
 

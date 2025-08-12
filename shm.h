@@ -4,7 +4,7 @@
 #include "timef.h"
 
 // ntpd shared memory reference clock driver structure
-#define SHM_KEY 0x4e545030
+#define SHM_KEY 0x4e545034 //ntp4
 typedef struct {
 	int     mode;
 	int     count;

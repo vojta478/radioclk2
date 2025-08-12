@@ -1,0 +1,17 @@
+# Editor files
+.vscode
+
+.deps
+
+# Automake, configure
+autom4te.cache
+Makefile
+autoconf.h
+compile
+
+# Backups, logs
+configure~
+config.log
+config.status
+autoconf.h.in~
+stamp-h1

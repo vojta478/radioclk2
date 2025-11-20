@@ -31,4 +31,8 @@
 #define ENABLE_GPIO
 #endif
 
+#ifdef __aarch64__
+#define ENABLE_GPIO
+#endif
+
 #endif

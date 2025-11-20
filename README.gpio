@@ -1,58 +1,187 @@
 Documentation for GPIO support:
 
+Check that libgpiod2 is installed.
+
 GPIO support is a quick hack, internally the signals are handled as
 "DCD" pins. So instead of a tty, please specify the GPIO line either as
 
-	/sys/class/gpio/gpioX/value:-DCD   for positive or
-	/sys/class/gpio/gpioX/value        for negative polarity.
+	gpiochipX,line:-DCD   for positive or
+	gpiochipX,line        for negative polarity.
 
-The hardware, and the respective Linux driver, have to support interrupts
-on the GPIO pins. The GPIO pins have to be exported and configured before
-radioclkd2 starts up.
+Personal NTP server example - cheap RC8000 module connected to GPIO16 on Raspberry Pi 5 running Raspberry Pi OS 12.
 
-Example session for the pin GPIO0 on a revision Raspberry PI
-(Pin3 on the GPIO connector see http://elinux.org/RPi_Low-level_peripherals):
-
-
-	# cd /sys/class/gpio/
-	# ls -l
-	total 0
-	--w------- 1 root root 4096 Jan  1  1970 export
-	lrwxrwxrwx 1 root root    0 Jan  1  1970 gpiochip0
-	--w------- 1 root root 4096 Sep 21 17:55 unexport
-	# echo 0 >export 
-	# ls -l
-	total 0
-	--w------- 1 root root 4096 Sep 21 17:56 export
-	lrwxrwxrwx 1 root root    0 Sep 21 17:56 gpio0
-	lrwxrwxrwx 1 root root    0 Jan  1  1970 gpiochip0  <<< NEW!
-	--w------- 1 root root 4096 Sep 21 17:55 unexport
-	# cd gpio0
-	# ls -l
-	total 0
-	-rw-r--r-- 1 root root 4096 Sep 21 17:56 active_low
-	-rw-r--r-- 1 root root 4096 Sep 21 17:56 direction
-	-rw-r--r-- 1 root root 4096 Sep 21 17:56 edge
-	drwxr-xr-x 2 root root    0 Sep 21 17:56 power
-	lrwxrwxrwx 1 root root    0 Sep 21 17:56 subsystem
-	-rw-r--r-- 1 root root 4096 Sep 21 17:56 uevent
-	-rw-r--r-- 1 root root 4096 Sep 21 17:56 value
-	# cat edge 
-	none
-	# echo both >edge 
-	# cat edge
-	both           <<< GOOD!
-
-	# cd /root
-	# radioclkd2 -s gpio -v -d /sys/class/gpio/gpio0/value:-DCD
-	version 0.06
-	Added clock unit 0 on line '/sys/class/gpio/gpio0/value:-DCD'
-	pid 14661 for device /sys/class/gpio/gpio0/value
-	warning: bad pulse length 0.000000
-	pulse start: at 1379783026.001037
-	warning: bad clear length 1379783026.001037
-	pulse end: length 0.103644 -   0: 1
-	pulse start: at 1379783027.002885
-	pulse end: length 0.096009 -   1: 1
-	(...)
-
+	# radioclkd2 -d -v -s gpio gpiochip0,16:-DCD
+	version 0.07
+	Added clock unit 0 on line 'gpiochip0,16:-DCD'
+	pid 4944 for device /dev/gpiochip0,16
+	serStoreDevStatusLines: pulse too short 0.000002, filtering!
+	serStoreDevStatusLines: pulse too short 0.000019, filtering!
+	serStoreDevStatusLines: pulse too short 0.000023, filtering!
+	serStoreDevStatusLines: pulse too short 0.000027, filtering!
+	serStoreDevStatusLines: pulse too short 0.000030, filtering!
+	warning: bad pulse length 1755030099.131041
+	pulse start: at 1755030100.036920
+	pulse end: length 0.203519 - # Bits:   0: Pulse Width (10ths): 2
+	pulse start: at 1755030101.035548
+	pulse end: length 0.098043 - # Bits:   1: Pulse Width (10ths): 1
+	pulse start: at 1755030102.037453
+	pulse end: length 0.102254 - # Bits:   2: Pulse Width (10ths): 1
+	pulse start: at 1755030103.035571
+	pulse end: length 0.194996 - # Bits:   3: Pulse Width (10ths): 2
+	pulse start: at 1755030104.035125
+	pulse end: length 0.109816 - # Bits:   4: Pulse Width (10ths): 1
+	pulse start: at 1755030105.042312
+	pulse end: length 0.091242 - # Bits:   5: Pulse Width (10ths): 1
+	pulse start: at 1755030106.035652
+	pulse end: length 0.097656 - # Bits:   6: Pulse Width (10ths): 1
+	pulse start: at 1755030107.041397
+	pulse end: length 0.092802 - # Bits:   7: Pulse Width (10ths): 1
+	pulse start: at 1755030108.038239
+	pulse end: length 0.192761 - # Bits:   8: Pulse Width (10ths): 2
+	pulse start: at 1755030109.043196
+	pulse end: length 0.087946 - # Bits:   9: Pulse Width (10ths): 1
+	pulse start: at 1755030110.038156
+	pulse end: length 0.193230 - # Bits:  10: Pulse Width (10ths): 2
+	pulse start: at 1755030111.041389
+	pulse end: length 0.092668 - # Bits:  11: Pulse Width (10ths): 1
+	pulse start: at 1755030112.034537
+	pulse end: length 0.201724 - # Bits:  12: Pulse Width (10ths): 2
+	pulse start: at 1755030113.037279
+	pulse end: length 0.095563 - # Bits:  13: Pulse Width (10ths): 1
+	pulse start: at 1755030114.030476
+	pulse end: length 0.110015 - # Bits:  14: Pulse Width (10ths): 1
+	pulse start: at 1755030115.043389
+	pulse end: length 0.192545 - # Bits:  15: Pulse Width (10ths): 2
+	pulse start: at 1755030116.035038
+	pulse end: length 0.105163 - # Bits:  16: Pulse Width (10ths): 1
+	pulse start: at 1755030117.037181
+	pulse end: length 0.103330 - # Bits:  17: Pulse Width (10ths): 1
+	pulse start: at 1755030118.036563
+	pulse end: length 0.202447 - # Bits:  18: Pulse Width (10ths): 2
+	pulse start: at 1755030120.040119
+	data(20): 2,1,1,2,1,1,1,1,2,1,2,1,2,1,1,2,1,1,2,0,
+	DCF77: |0   |5   |10  |15  |20  |25  |30  |35  |40  |45  |50  |55  
+	DCF77:                                         1..1....1.1.1..1..1.
+	Warning: failed to decode DCF77
+	pulse end: length 0.093158 - # Bits:   0: Pulse Width (10ths): 1
+	pulse start: at 1755030121.045493
+	pulse end: length 0.192304 - # Bits:   1: Pulse Width (10ths): 2
+	pulse start: at 1755030122.037956
+	pulse end: length 0.103537 - # Bits:   2: Pulse Width (10ths): 1
+	pulse start: at 1755030123.039679
+	pulse end: length 0.194079 - # Bits:   3: Pulse Width (10ths): 2
+	pulse start: at 1755030124.036833
+	pulse end: length 0.096486 - # Bits:   4: Pulse Width (10ths): 1
+	pulse start: at 1755030125.033223
+	pulse end: length 0.098699 - # Bits:   5: Pulse Width (10ths): 1
+	pulse start: at 1755030126.038389
+	pulse end: length 0.096760 - # Bits:   6: Pulse Width (10ths): 1
+	pulse start: at 1755030127.040334
+	pulse end: length 0.196180 - # Bits:   7: Pulse Width (10ths): 2
+	pulse start: at 1755030128.038581
+	pulse end: length 0.092456 - # Bits:   8: Pulse Width (10ths): 1
+	pulse start: at 1755030129.034486
+	pulse end: length 0.093638 - # Bits:   9: Pulse Width (10ths): 1
+	pulse start: at 1755030130.035890
+	pulse end: length 0.103147 - # Bits:  10: Pulse Width (10ths): 1
+	pulse start: at 1755030131.039121
+	pulse end: length 0.188924 - # Bits:  11: Pulse Width (10ths): 2
+	pulse start: at 1755030132.033920
+	pulse end: length 0.191323 - # Bits:  12: Pulse Width (10ths): 2
+	pulse start: at 1755030133.037632
+	pulse end: length 0.101682 - # Bits:  13: Pulse Width (10ths): 1
+	pulse start: at 1755030134.036743
+	pulse end: length 0.197049 - # Bits:  14: Pulse Width (10ths): 2
+	pulse start: at 1755030135.032328
+	pulse end: length 0.097675 - # Bits:  15: Pulse Width (10ths): 1
+	pulse start: at 1755030136.041721
+	pulse end: length 0.095121 - # Bits:  16: Pulse Width (10ths): 1
+	pulse start: at 1755030137.035033
+	pulse end: length 0.197979 - # Bits:  17: Pulse Width (10ths): 2
+	pulse start: at 1755030138.044453
+	pulse end: length 0.093924 - # Bits:  18: Pulse Width (10ths): 1
+	pulse start: at 1755030139.040594
+	pulse end: length 0.094007 - # Bits:  19: Pulse Width (10ths): 1
+	pulse start: at 1755030140.038095
+	pulse end: length 0.191289 - # Bits:  20: Pulse Width (10ths): 2
+	pulse start: at 1755030141.037944
+	pulse end: length 0.197055 - # Bits:  21: Pulse Width (10ths): 2
+	pulse start: at 1755030142.037483
+	pulse end: length 0.197589 - # Bits:  22: Pulse Width (10ths): 2
+	pulse start: at 1755030143.035322
+	pulse end: length 0.099807 - # Bits:  23: Pulse Width (10ths): 1
+	pulse start: at 1755030144.038134
+	pulse end: length 0.109822 - # Bits:  24: Pulse Width (10ths): 1
+	pulse start: at 1755030145.037801
+	pulse end: length 0.101627 - # Bits:  25: Pulse Width (10ths): 1
+	pulse start: at 1755030146.039492
+	pulse end: length 0.190154 - # Bits:  26: Pulse Width (10ths): 2
+	pulse start: at 1755030147.040091
+	pulse end: length 0.100799 - # Bits:  27: Pulse Width (10ths): 1
+	pulse start: at 1755030148.040085
+	pulse end: length 0.191713 - # Bits:  28: Pulse Width (10ths): 2
+	pulse start: at 1755030149.035351
+	pulse end: length 0.100124 - # Bits:  29: Pulse Width (10ths): 1
+	pulse start: at 1755030150.042762
+	pulse end: length 0.187097 - # Bits:  30: Pulse Width (10ths): 2
+	pulse start: at 1755030151.038278
+	pulse end: length 0.096618 - # Bits:  31: Pulse Width (10ths): 1
+	pulse start: at 1755030152.040554
+	pulse end: length 0.089696 - # Bits:  32: Pulse Width (10ths): 1
+	pulse start: at 1755030153.042482
+	pulse end: length 0.092918 - # Bits:  33: Pulse Width (10ths): 1
+	pulse start: at 1755030154.038961
+	pulse end: length 0.190829 - # Bits:  34: Pulse Width (10ths): 2
+	pulse start: at 1755030155.039792
+	pulse end: length 0.091436 - # Bits:  35: Pulse Width (10ths): 1
+	pulse start: at 1755030156.039096
+	pulse end: length 0.098573 - # Bits:  36: Pulse Width (10ths): 1
+	pulse start: at 1755030157.036916
+	pulse end: length 0.198827 - # Bits:  37: Pulse Width (10ths): 2
+	pulse start: at 1755030158.034489
+	pulse end: length 0.101413 - # Bits:  38: Pulse Width (10ths): 1
+	pulse start: at 1755030159.039636
+	pulse end: length 0.090534 - # Bits:  39: Pulse Width (10ths): 1
+	pulse start: at 1755030160.043975
+	pulse end: length 0.192509 - # Bits:  40: Pulse Width (10ths): 2
+	pulse start: at 1755030161.036329
+	pulse end: length 0.096299 - # Bits:  41: Pulse Width (10ths): 1
+	pulse start: at 1755030162.032094
+	pulse end: length 0.094817 - # Bits:  42: Pulse Width (10ths): 1
+	pulse start: at 1755030163.043151
+	pulse end: length 0.184075 - # Bits:  43: Pulse Width (10ths): 2
+	pulse start: at 1755030164.036953
+	pulse end: length 0.100975 - # Bits:  44: Pulse Width (10ths): 1
+	pulse start: at 1755030165.036868
+	pulse end: length 0.088980 - # Bits:  45: Pulse Width (10ths): 1
+	pulse start: at 1755030166.038823
+	pulse end: length 0.091882 - # Bits:  46: Pulse Width (10ths): 1
+	pulse start: at 1755030167.039572
+	pulse end: length 0.092429 - # Bits:  47: Pulse Width (10ths): 1
+	pulse start: at 1755030168.033998
+	pulse end: length 0.196869 - # Bits:  48: Pulse Width (10ths): 2
+	pulse start: at 1755030169.031397
+	pulse end: length 0.109896 - # Bits:  49: Pulse Width (10ths): 1
+	pulse start: at 1755030170.037925
+	pulse end: length 0.187823 - # Bits:  50: Pulse Width (10ths): 2
+	pulse start: at 1755030171.040918
+	pulse end: length 0.096302 - # Bits:  51: Pulse Width (10ths): 1
+	pulse start: at 1755030172.039498
+	pulse end: length 0.195961 - # Bits:  52: Pulse Width (10ths): 2
+	pulse start: at 1755030173.041018
+	pulse end: length 0.094798 - # Bits:  53: Pulse Width (10ths): 1
+	pulse start: at 1755030174.035909
+	pulse end: length 0.100536 - # Bits:  54: Pulse Width (10ths): 1
+	pulse start: at 1755030175.037197
+	pulse end: length 0.192642 - # Bits:  55: Pulse Width (10ths): 2
+	pulse start: at 1755030176.036396
+	pulse end: length 0.097625 - # Bits:  56: Pulse Width (10ths): 1
+	pulse start: at 1755030177.038236
+	pulse end: length 0.094428 - # Bits:  57: Pulse Width (10ths): 1
+	pulse start: at 1755030178.037062
+	pulse end: length 0.194269 - # Bits:  58: Pulse Width (10ths): 2
+	pulse start: at 1755030180.039661
+	data(60): 1,2,1,2,1,1,1,2,1,1,1,2,2,1,2,1,1,2,1,1,2,2,2,1,1,1,2,1,2,1,2,1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,1,1,2,1,1,2,0,
+	DCF77: |0   |5   |10  |15  |20  |25  |30  |35  |40  |45  |50  |55  
+	DCF77: .1.1...1...11.1..1..111...1.1.1...1..1..1..1....1.1.1..1..1.
+	DCF77 time: 2025-08-12 (day 2) 22:23 CEST main ant

@@ -7,9 +7,6 @@ radioclkd2_SOURCES = main.c memory.c logger.c \
 	serial.h timef.h clock.h shm.h settings.h utctime.h \
 	decode_msf.h decode_dcf77.h decode_wwvb.h
 
-radioclkd2_LDADD = -lm
-
-
+radioclkd2_LDADD = -lm -lgpiod
 
 EXTRA_DIST = extras
- 

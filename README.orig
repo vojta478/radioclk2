@@ -4,7 +4,7 @@
 ** Forked by Christian Vogel <vogelchr@vogel.cx> to add support for Linux
 ** GPIO pins in interrupt mode.
 
-radioclkd2 - an interface between simple radio clock recievers and ntpd
+radioclkd2 - an interface between simple radio clock receivers and ntpd
 -----------------------------------------------------------------------
 
 This program will decode the time from simple MSF, DCF77 and WWVB recievers

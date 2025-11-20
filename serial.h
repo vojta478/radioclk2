@@ -10,6 +10,9 @@
 #include <sys/timepps.h>
 #endif
 
+#ifdef ENABLE_GPIO
+#include <gpiod.h>
+#endif
 
 //a serial device (serDevT) is an individual serial port, with several status control lines
 //a modem status line (serLineT) is an individual status line on a serial port
@@ -29,6 +32,12 @@ struct serDevS
 #define	SERPORT_MODE_TIMEPPS	(3)
 #define SERPORT_MODE_GPIO       (4)
 	int		mode;
+
+	#ifdef ENABLE_GPIO
+	struct gpiod_chip *gpio_chip;
+	struct gpiod_line *gpio_line;
+	int gpio_line_offset; // GPIO pin number
+	#endif
 
 	//which modem status lines to check - some of TIOCM_{RNG|DSR|CD|CTS}
 	int		modemlines;
